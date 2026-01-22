@@ -103,15 +103,17 @@ function PostcardEditor() {
   const [widgets, setWidgets] = useState<Record<string, Widget>>({})
   const [dragState, setDragState] = useState<DragState | null>(null)
   const [selectedWidget, setSelectedWidget] = useState<SelectedWidget | null>(null)
+  const [isDownloading, setIsDownloading] = useState(false)
 
   const [stampPlaceholderSrc, setStampPlaceholderSrc] = useState(stampEmpty)
 
   const canvasRef = useRef<HTMLDivElement>(null)
+  const postcardBorderRef = useRef<HTMLDivElement>(null)
   const screenshotContainerRef = useRef<HTMLDivElement>(null)
 
-  // Get the postcard border element to get canvas bounds
+  // Get the postcard border element bounds
   const getCanvasBounds = () => {
-    const postcardBorder = document.querySelector('.postcard-border') as HTMLElement
+    const postcardBorder = postcardBorderRef.current
     if (!postcardBorder) return null
     const rect = postcardBorder.getBoundingClientRect()
     return {
@@ -337,9 +339,11 @@ function PostcardEditor() {
   `
 
   const handleDownload = async () => {
+    if (isDownloading) return
     const container = screenshotContainerRef.current
     if (!container) return
 
+    setIsDownloading(true)
     try {
       const canvasElement = await html2canvas(container, {
         backgroundColor: null,
@@ -386,6 +390,8 @@ function PostcardEditor() {
       link.click()
     } catch (error) {
       console.error('Failed to download postcard:', error)
+    } finally {
+      setIsDownloading(false)
     }
   }
 
@@ -422,12 +428,17 @@ function PostcardEditor() {
           type="button"
           className="download-button"
           onClick={handleDownload}
+          disabled={isDownloading}
+          aria-busy={isDownloading}
           title="Download postcard"
           aria-label="Download postcard"
         >
           <img src={iconDownload} alt="" className="download-icon" />
-          <span>Download</span>
+          <span>{isDownloading ? 'Preparing...' : 'Download'}</span>
         </button>
+        <p className="editor-hint">
+          Tip: Drag items to move. Double-click text to edit. Use Delete or Remove to clear a selection.
+        </p>
       </div>
 
       <div
@@ -441,7 +452,11 @@ function PostcardEditor() {
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
         >
-          <div className="postcard-border" style={{ backgroundImage: `url(${borderTile})` }}>
+          <div
+            ref={postcardBorderRef}
+            className="postcard-border"
+            style={{ backgroundImage: `url(${borderTile})` }}
+          >
             <div className="postcard-content">
               <div className="postcard-left" />
               <div className="postcard-divider" />
@@ -555,6 +570,15 @@ function PostcardEditor() {
               />
             )}
           />
+          <button
+            type="button"
+            className="toolbar-delete-button"
+            onClick={handleDeleteWidget}
+            disabled={!selectedWidget}
+            aria-label="Remove selected item"
+          >
+            Remove
+          </button>
         </div>
         <div className="footer">
          <img src={madeInMatter} alt="Made in Matter" className="made-in-matter" />
