@@ -43,6 +43,13 @@
   background-color: transparent;
 }
 
+.editor-hint {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: rgba(126, 126, 190, 0.8);
+  margin-top: 0.35rem;
+}
+
 .download-button {
   display: flex;
   align-items: center;
@@ -57,6 +64,13 @@
   font-weight: 500;
   cursor: pointer;
   transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.download-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  background: rgba(151, 151, 232, 0.15);
+  transform: none;
 }
 
 .download-button:hover {
@@ -254,6 +268,31 @@
   background: #FBFCFF;
   box-shadow: 0 4px 20px 0 rgba(26, 46, 160, 0.10);
   align-self: center;
+}
+
+.toolbar-delete-button {
+  border: 1px solid rgba(126, 126, 190, 0.5);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgba(126, 126, 190, 1);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.toolbar-delete-button:hover:not(:disabled) {
+  background: rgba(126, 126, 190, 0.1);
+}
+
+.toolbar-delete-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.toolbar-delete-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .toolbar-button {
